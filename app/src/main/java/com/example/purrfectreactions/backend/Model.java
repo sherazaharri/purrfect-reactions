@@ -1,5 +1,7 @@
 package com.example.purrfectreactions.backend;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.ContentValues;
 import android.content.Context;
 
@@ -13,10 +15,18 @@ import com.google.mediapipe.tasks.text.textembedder.TextEmbedderResult;
 
 
 import android.database.Cursor;
+import android.net.Uri;
+
+import androidx.core.content.FileProvider;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.Optional;
 import java.util.ArrayList;
 
@@ -338,4 +348,43 @@ public class Model {
         return null; // only if the database is empty
     }
 
+    // Copies the image to the system clipboard so it can be pasted into a chat app.
+    // Returns true on success.
+    public boolean copyImageToClipboard(Context context, ImageResource img) {
+        Context app = context.getApplicationContext();
+        String assetName = img.getAssetPath(); // e.g. "01.png"
+
+        try {
+            // 1. Copy the asset into the cache dir (FileProvider can't serve assets directly)
+            File dir = new File(app.getCacheDir(), "shared_images");
+            if (!dir.exists() && !dir.mkdirs()) {
+                throw new IOException("Could not create " + dir);
+            }
+            File outFile = new File(dir, assetName);
+
+            if (!outFile.exists()) { // reuse the file if we've already copied this image
+                try (InputStream in = app.getAssets().open(assetName);
+                     OutputStream out = new FileOutputStream(outFile)) {
+                    byte[] buf = new byte[8192];
+                    int n;
+                    while ((n = in.read(buf)) > 0) {
+                        out.write(buf, 0, n);
+                    }
+                }
+            }
+
+            // 2. Get a content:// URI for that file
+            Uri uri = FileProvider.getUriForFile(
+                    app, app.getPackageName() + ".fileprovider", outFile);
+
+            // 3. Put the URI on the clipboard (newUri looks up the MIME type, image/png)
+            ClipData clip = ClipData.newUri(app.getContentResolver(), "Cat reaction", uri);
+            ClipboardManager clipboard = (ClipboardManager) app.getSystemService(Context.CLIPBOARD_SERVICE);
+            clipboard.setPrimaryClip(clip);
+            return true;
+
+        } catch (IOException | IllegalArgumentException e) {
+            return false;
+        }
+    }
 }
