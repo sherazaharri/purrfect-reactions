@@ -41,9 +41,6 @@ public class MainActivity extends AppCompatActivity {
             setCurrentFragment(searchFragment);
         }
 
-        // Initialize database + embedder on a background thread so the UI can draw immediately
-        new Thread(() -> model.initDatabase(getApplicationContext())).start();
-
         bottomNavigationView.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
             if (id == R.id.search) {
