@@ -1,15 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
     tools:context=".ui.LuckyFragment">
 
-    <!-- TODO: Update blank fragment layout -->
-    <TextView
+    <!-- Text swaps to the new adjective with an animation after each press -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/luckyButton"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:gravity="center"
-        android:text="@string/lucky_fragment" />
+        android:layout_height="wrap_content"
+        android:text="I'm feeling lucky" />
 
-</FrameLayout>
+    <!-- Empty until the button is pressed; then holds one image -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/resultsRecycler"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="12dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="8dp"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+        tools:listitem="@layout/item_image_result" />
+
+</LinearLayout>
