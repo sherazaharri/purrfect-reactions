@@ -20,7 +20,6 @@ public class MainActivity extends AppCompatActivity {
     private final Fragment searchFragment = new SearchFragment();
     private final Fragment favoriteFragment = new FavoriteFragment();
     private final Fragment luckyFragment = new LuckyFragment();
-    private final Model model = new Model();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

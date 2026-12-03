@@ -7,6 +7,7 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.example.purrfectreactions.ImageResource;
 import com.example.purrfectreactions.backend.Model;
 
 import java.util.ArrayList;
@@ -20,7 +21,7 @@ public class BaseViewModel extends AndroidViewModel {
     protected static final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     // The list the fragment displays
-    private final MutableLiveData<List<Model.ImageResource>> images =
+    private final MutableLiveData<List<ImageResource>> images =
             new MutableLiveData<>(new ArrayList<>());
 
     // Success/failure of the last copy, delivered once
@@ -33,7 +34,7 @@ public class BaseViewModel extends AndroidViewModel {
     }
 
     // Read-only view for fragments
-    public LiveData<List<Model.ImageResource>> getImages() {
+    public LiveData<List<ImageResource>> getImages() {
         return images;
     }
 
@@ -42,24 +43,24 @@ public class BaseViewModel extends AndroidViewModel {
     }
 
     // Call from the main thread
-    protected void setImages(List<Model.ImageResource> list) {
+    protected void setImages(List<ImageResource> list) {
         images.setValue(list);
     }
 
     // Call from the background thread (inside executor.execute)
-    protected void postImages(List<Model.ImageResource> list) {
+    protected void postImages(List<ImageResource> list) {
         images.postValue(list);
     }
 
-    public void toggleFavorite(Model.ImageResource img) {
+    public void toggleFavorite(ImageResource img) {
         setFavorite(img, !img.isFavorite());
     }
 
-    public void setFavorite(Model.ImageResource img, boolean fav) {
+    public void setFavorite(ImageResource img, boolean fav) {
         final int id = img.getImageID();
 
         // 1. Update the UI immediately with a new list
-        List<Model.ImageResource> current = images.getValue();
+        List<ImageResource> current = images.getValue();
         if (current != null) {
             images.setValue(applyFavorite(current, id, fav));
         }
@@ -70,11 +71,11 @@ public class BaseViewModel extends AndroidViewModel {
 
     // Returns a NEW list with a NEW ImageResource for the changed image.
     // New objects are what lets ListAdapter/DiffUtil notice the change.
-    protected List<Model.ImageResource> applyFavorite(List<Model.ImageResource> current, int id, boolean fav) {
-        List<Model.ImageResource> updated = new ArrayList<>(current.size());
-        for (Model.ImageResource old : current) {
+    protected List<ImageResource> applyFavorite(List<ImageResource> current, int id, boolean fav) {
+        List<ImageResource> updated = new ArrayList<>(current.size());
+        for (ImageResource old : current) {
             if (old.getImageID() == id) {
-                Model.ImageResource copy = new Model.ImageResource(old.getImageID(), old.getTags(), fav);
+                ImageResource copy = new ImageResource(old.getImageID(), old.getTags(), fav);
                 copy.setSimilarity(old.getSimilarity());
                 updated.add(copy);
             } else {
@@ -84,7 +85,7 @@ public class BaseViewModel extends AndroidViewModel {
         return updated;
     }
 
-    public void copyImage(Model.ImageResource img) {
+    public void copyImage(ImageResource img) {
         final Application app = getApplication(); // application context, so no Activity leak
         executor.execute(() -> {
             boolean ok = model.copyImageToClipboard(app, img);

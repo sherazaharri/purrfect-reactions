@@ -111,9 +111,9 @@ public class ModelTest {
         }
     }
 
-    private static List<Integer> ids(List<Model.ImageResource> images) {
+    private static List<Integer> ids(List<ImageResource> images) {
         List<Integer> out = new ArrayList<>();
-        for (Model.ImageResource img : images) out.add(img.getImageID());
+        for (ImageResource img : images) out.add(img.getImageID());
         return out;
     }
 
@@ -180,9 +180,9 @@ public class ModelTest {
     // Expected: total of all tag lists = 189, and every image has at least 1 tag.
     @Test
     public void db_tagTotalsMatchCsv() {
-        List<Model.ImageResource> all = model.tagFilteredSearch(new String[]{});
+        List<ImageResource> all = model.tagFilteredSearch(new String[]{});
         int total = 0;
-        for (Model.ImageResource img : all) {
+        for (ImageResource img : all) {
             assertFalse("image " + img.getImageID() + " has no tags", img.getTags().isEmpty());
             total += img.getTags().size();
         }
@@ -201,7 +201,7 @@ public class ModelTest {
         expected.put(90, Arrays.asList("Tired", "Unbothered"));           // Zaza
 
         Map<Integer, List<String>> actual = new LinkedHashMap<>();
-        for (Model.ImageResource img : model.tagFilteredSearch(null)) {
+        for (ImageResource img : model.tagFilteredSearch(null)) {
             actual.put(img.getImageID(), img.getTags());
         }
         for (Map.Entry<Integer, List<String>> e : expected.entrySet()) {
@@ -216,16 +216,16 @@ public class ModelTest {
     // Expected: 1 -> "01.png", 9 -> "09.png", 10 -> "10.png", 90 -> "90.png"
     @Test
     public void imageResource_assetPathIsZeroPadded() {
-        assertEquals("01.png", new Model.ImageResource(1, new ArrayList<>(), false).getAssetPath());
-        assertEquals("09.png", new Model.ImageResource(9, new ArrayList<>(), false).getAssetPath());
-        assertEquals("10.png", new Model.ImageResource(10, new ArrayList<>(), false).getAssetPath());
-        assertEquals("90.png", new Model.ImageResource(90, new ArrayList<>(), false).getAssetPath());
+        assertEquals("01.png", new ImageResource(1, new ArrayList<>(), false).getAssetPath());
+        assertEquals("09.png", new ImageResource(9, new ArrayList<>(), false).getAssetPath());
+        assertEquals("10.png", new ImageResource(10, new ArrayList<>(), false).getAssetPath());
+        assertEquals("90.png", new ImageResource(90, new ArrayList<>(), false).getAssetPath());
     }
 
     // Expected: every image's asset path opens a real file in assets/
     @Test
     public void imageResource_everyAssetFileExists() throws Exception {
-        for (Model.ImageResource img : model.tagFilteredSearch(null)) {
+        for (ImageResource img : model.tagFilteredSearch(null)) {
             try (InputStream in = context.getAssets().open(img.getAssetPath())) {
                 assertTrue("empty file: " + img.getAssetPath(), in.read() != -1);
             }
@@ -236,7 +236,7 @@ public class ModelTest {
     @Test
     public void imageResource_gettersAndSetters() {
         ArrayList<String> tags = new ArrayList<>(Arrays.asList("Cooked", "Sad"));
-        Model.ImageResource img = new Model.ImageResource(14, tags, false);
+        ImageResource img = new ImageResource(14, tags, false);
 
         assertEquals(14, img.getImageID());
         assertEquals(tags, img.getTags());
@@ -298,7 +298,7 @@ public class ModelTest {
     // Expected: contradictory or nonexistent tags return an empty list (not null).
     @Test
     public void tagSearch_noMatchesReturnsEmptyList() {
-        List<Model.ImageResource> none = model.tagFilteredSearch(new String[]{"Happy", "Angry"});
+        List<ImageResource> none = model.tagFilteredSearch(new String[]{"Happy", "Angry"});
         assertNotNull(none);
         assertTrue(none.isEmpty());
         assertTrue(model.tagFilteredSearch(new String[]{"NotARealTag"}).isEmpty());
@@ -322,9 +322,9 @@ public class ModelTest {
         model.setFavorite(5, true);
         model.setFavorite(37, true);
 
-        List<Model.ImageResource> favs = model.favoritedImagesSearch();
+        List<ImageResource> favs = model.favoritedImagesSearch();
         assertEquals(Arrays.asList(5, 37, 74), ids(favs));
-        for (Model.ImageResource img : favs) assertTrue(img.isFavorite());
+        for (ImageResource img : favs) assertTrue(img.isFavorite());
     }
 
     // Expected: unfavoriting 37 leaves [5, 74].
@@ -349,7 +349,7 @@ public class ModelTest {
     @Test
     public void favorites_includeTags() {
         model.setFavorite(37, true);
-        List<Model.ImageResource> favs = model.favoritedImagesSearch();
+        List<ImageResource> favs = model.favoritedImagesSearch();
         assertEquals(1, favs.size());
         assertEquals(Arrays.asList("Sad", "Cooked", "Crashout", "L"), favs.get(0).getTags());
     }
@@ -358,7 +358,7 @@ public class ModelTest {
     @Test
     public void favorites_reflectedInTagSearch() {
         model.setFavorite(14, true);
-        for (Model.ImageResource img : model.tagFilteredSearch(new String[]{"Cooked"})) {
+        for (ImageResource img : model.tagFilteredSearch(new String[]{"Cooked"})) {
             assertEquals("isFavorite for image " + img.getImageID(),
                     img.getImageID() == 14, img.isFavorite());
         }
@@ -368,7 +368,7 @@ public class ModelTest {
     @Test
     public void favorites_reflectedInContextSearch() {
         model.setFavorite(75, true);
-        for (Model.ImageResource img : model.messageContextSearch("it's too early for this")) {
+        for (ImageResource img : model.messageContextSearch("it's too early for this")) {
             assertEquals("isFavorite for image " + img.getImageID(),
                     img.getImageID() == 75, img.isFavorite());
         }
@@ -390,7 +390,7 @@ public class ModelTest {
     @Test
     public void random_returnsValidImage() {
         for (int i = 0; i < 50; i++) {
-            Model.ImageResource img = model.randomCatImageSearch();
+            ImageResource img = model.randomCatImageSearch();
             assertNotNull(img);
             assertTrue(img.getImageID() >= 1 && img.getImageID() <= TOTAL_IMAGES);
             assertFalse(img.getTags().isEmpty());
@@ -500,7 +500,7 @@ public class ModelTest {
     // Expected: results are sorted highest similarity first.
     @Test
     public void contextSearch_sortedDescending() {
-        List<Model.ImageResource> r = model.messageContextSearch("I'm so tired this morning");
+        List<ImageResource> r = model.messageContextSearch("I'm so tired this morning");
         for (int i = 1; i < r.size(); i++) {
             assertTrue("not sorted at index " + i,
                     r.get(i - 1).getSimilarity() >= r.get(i).getSimilarity());
@@ -510,10 +510,10 @@ public class ModelTest {
     // Expected: no duplicate images, all IDs valid, at most 90 results.
     @Test
     public void contextSearch_noDuplicatesValidIds() {
-        List<Model.ImageResource> r = model.messageContextSearch("hey bestie what's up");
+        List<ImageResource> r = model.messageContextSearch("hey bestie what's up");
         assertTrue(r.size() <= TOTAL_IMAGES);
         Set<Integer> seen = new HashSet<>();
-        for (Model.ImageResource img : r) {
+        for (ImageResource img : r) {
             assertTrue(img.getImageID() >= 1 && img.getImageID() <= TOTAL_IMAGES);
             assertTrue("duplicate id " + img.getImageID(), seen.add(img.getImageID()));
         }
@@ -526,10 +526,10 @@ public class ModelTest {
     public void contextSearch_respectsThreshold() {
         String[] inputs = {"it's too early for this", "asdfghjkl qwerty", "thank you bestie"};
         for (String in : inputs) {
-            List<Model.ImageResource> r = model.messageContextSearch(in);
+            List<ImageResource> r = model.messageContextSearch(in);
             double top = r.get(0).getSimilarity();
             double floor = (top >= 0.50) ? 0.50 : top - 0.05;
-            for (Model.ImageResource img : r) {
+            for (ImageResource img : r) {
                 assertTrue("'" + in + "': image " + img.getImageID() + " score "
                                 + img.getSimilarity() + " below expected floor " + floor,
                         img.getSimilarity() >= floor - 1e-9);
@@ -545,7 +545,7 @@ public class ModelTest {
     // =================================================================================
 
     private void assertInTop5(String message, int expectedId) {
-        List<Model.ImageResource> r = model.messageContextSearch(message);
+        List<ImageResource> r = model.messageContextSearch(message);
         List<Integer> top = ids(r.subList(0, Math.min(5, r.size())));
         assertTrue("'" + message + "' expected image " + expectedId + " in top 5, got " + top,
                 top.contains(expectedId));
