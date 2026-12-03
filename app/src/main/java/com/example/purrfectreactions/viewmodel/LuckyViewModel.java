@@ -4,6 +4,7 @@ import android.app.Application;
 
 import androidx.annotation.NonNull;
 
+import com.example.purrfectreactions.ImageResource;
 import com.example.purrfectreactions.backend.Model;
 
 import java.util.ArrayList;
@@ -15,7 +16,7 @@ public class LuckyViewModel extends BaseViewModel {
     // "Feelin' Lucky": one random image. The list holds one item so the same adapter works.
     public void roll() {
         executor.execute(() -> {
-            Model.ImageResource img = model.randomCatImageSearch();
+            ImageResource img = model.randomCatImageSearch();
             postImages(img == null
                     ? new ArrayList<>()
                     : new ArrayList<>(Collections.singletonList(img)));
