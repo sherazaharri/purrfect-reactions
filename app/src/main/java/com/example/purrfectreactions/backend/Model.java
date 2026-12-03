@@ -38,8 +38,6 @@ public class Model {
     private TextEmbedder textEmbedder;
 
     // Opens the database. On first launch this creates the table and fills it from the CSV.
-    // Call once from MainActivity.onCreate():
-    //     model.initDatabase(this);
     public void initDatabase(Context context) {
         if (db != null) return; // already open
 
