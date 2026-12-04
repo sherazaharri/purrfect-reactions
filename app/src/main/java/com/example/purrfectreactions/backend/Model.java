@@ -29,6 +29,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.Optional;
 import java.util.ArrayList;
+import java.util.TreeMap;
 
 public class Model {
 
@@ -213,6 +214,35 @@ public class Model {
         }
 
         return results;
+    }
+
+    // Returns every distinct tag used by any image, sorted A-Z (case-insensitive).
+    // Feeds the tag suggestions in TagSearchFragment.
+    public ArrayList<String> getAllTags() {
+        if (db == null) {
+            throw new IllegalStateException("Database not initialized. Call initDatabase() first.");
+        }
+
+        // case-insensitive keys so "Cooked" and "cooked" count as one tag
+        TreeMap<String, String> unique = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+
+        try (Cursor cursor = db.getReadableDatabase().query(
+                dbHelper.TABLE_IMAGES,
+                new String[]{ dbHelper.COL_TAGS },
+                null, null, null, null, null)) {
+
+            int tagsCol = cursor.getColumnIndexOrThrow(dbHelper.COL_TAGS);
+            while (cursor.moveToNext()) {
+                for (String tag : parseTags(cursor.getString(tagsCol))) {
+                    String trimmed = tag.trim();
+                    if (!trimmed.isEmpty() && !unique.containsKey(trimmed)) {
+                        unique.put(trimmed, trimmed);
+                    }
+                }
+            }
+        }
+
+        return new ArrayList<>(unique.values());
     }
 
     // Filters by tag and returns ArrayList of ImageResources

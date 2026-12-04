@@ -4,6 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:gravity="center"
     android:orientation="vertical"
     android:padding="16dp"
     tools:context=".ui.LuckyFragment">
@@ -11,19 +12,21 @@
     <!-- Text swaps to the new adjective with an animation after each press -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/luckyButton"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:minWidth="240dp"
         android:text="I'm feeling lucky" />
 
-    <!-- Empty until the button is pressed; then holds one image -->
+    <!-- Empty until the button is pressed; then holds one image.
+         Fixed height reserves room for the card (220dp image + buttons), so the
+         button stays put when the image appears. -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/resultsRecycler"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
+        android:layout_height="300dp"
         android:layout_marginTop="12dp"
-        android:layout_weight="1"
         android:clipToPadding="false"
-        android:paddingBottom="8dp"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
         tools:listitem="@layout/item_image_result" />
 

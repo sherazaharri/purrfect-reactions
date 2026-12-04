@@ -20,6 +20,9 @@ public class BaseViewModel extends AndroidViewModel {
     // Required to run DB separate background processes
     protected static final ExecutorService executor = Executors.newSingleThreadExecutor();
 
+    // Search screens (text and tag) show at most this many results
+    protected static final int MAX_SEARCH_RESULTS = 10;
+
     // The list the fragment displays
     private final MutableLiveData<List<ImageResource>> images =
             new MutableLiveData<>(new ArrayList<>());
@@ -40,6 +43,12 @@ public class BaseViewModel extends AndroidViewModel {
 
     public LiveData<Event<Boolean>> getCopyResult() {
         return copyResult;
+    }
+
+    // Keeps only the first MAX_SEARCH_RESULTS items (lists are already sorted best-first)
+    protected static List<ImageResource> limit(List<ImageResource> list) {
+        if (list.size() <= MAX_SEARCH_RESULTS) return list;
+        return new ArrayList<>(list.subList(0, MAX_SEARCH_RESULTS));
     }
 
     // Call from the main thread
