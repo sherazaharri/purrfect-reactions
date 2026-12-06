@@ -27,6 +27,14 @@
             android:padding="4dp">
 
             <ImageButton
+                android:id="@+id/saveButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Save image to phone"
+                android:src="@drawable/download" />
+
+            <ImageButton
                 android:id="@+id/copyButton"
                 android:layout_width="48dp"
                 android:layout_height="48dp"

@@ -30,6 +30,9 @@ public class BaseViewModel extends AndroidViewModel {
     // Success/failure of the last copy, delivered once
     private final MutableLiveData<Event<Boolean>> copyResult = new MutableLiveData<>();
 
+    // Success/failure of the last save to the gallery, delivered once
+    private final MutableLiveData<Event<Boolean>> saveResult = new MutableLiveData<>();
+
     public BaseViewModel(@NonNull Application application) {
         super(application);
         // Creates the table, loads the embedder and seeds from the CSV (slow on first launch)
@@ -43,6 +46,10 @@ public class BaseViewModel extends AndroidViewModel {
 
     public LiveData<Event<Boolean>> getCopyResult() {
         return copyResult;
+    }
+
+    public LiveData<Event<Boolean>> getSaveResult() {
+        return saveResult;
     }
 
     // Keeps only the first MAX_SEARCH_RESULTS items (lists are already sorted best-first)
@@ -99,6 +106,15 @@ public class BaseViewModel extends AndroidViewModel {
         executor.execute(() -> {
             boolean ok = model.copyImageToClipboard(app, img);
             copyResult.postValue(new Event<>(ok));
+        });
+    }
+
+    // Saves the image into the phone's gallery
+    public void saveImage(ImageResource img) {
+        final Application app = getApplication();
+        executor.execute(() -> {
+            boolean ok = model.saveImageToGallery(app, img);
+            saveResult.postValue(new Event<>(ok));
         });
     }
 }

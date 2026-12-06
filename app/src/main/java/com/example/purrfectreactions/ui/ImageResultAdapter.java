@@ -47,11 +47,14 @@ public class ImageResultAdapter extends ListAdapter<ImageResource, ImageResultAd
 
     private final OnImageClick onFavoriteClick;
     private final OnImageClick onCopyClick;
+    private final OnImageClick onSaveClick;
 
-    public ImageResultAdapter(OnImageClick onFavoriteClick, OnImageClick onCopyClick) {
+    public ImageResultAdapter(OnImageClick onFavoriteClick, OnImageClick onCopyClick,
+                              OnImageClick onSaveClick) {
         super(DIFF);
         this.onFavoriteClick = onFavoriteClick;
         this.onCopyClick = onCopyClick;
+        this.onSaveClick = onSaveClick;
     }
 
     // The ViewModel hands back NEW ImageResource objects when something changes,
@@ -84,16 +87,22 @@ public class ImageResultAdapter extends ListAdapter<ImageResource, ImageResultAd
 
     public class ViewHolder extends RecyclerView.ViewHolder {
         private final ImageView catImage;
+        private final ImageButton saveButton;
         private final ImageButton copyButton;
         private final ImageButton favoriteButton;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
             catImage = itemView.findViewById(R.id.catImage);
+            saveButton = itemView.findViewById(R.id.saveButton);
             copyButton = itemView.findViewById(R.id.copyButton);
             favoriteButton = itemView.findViewById(R.id.favoriteButton);
 
             // Set once here; look up the current item at click time so recycling is safe
+            saveButton.setOnClickListener(v -> {
+                int pos = getBindingAdapterPosition();
+                if (pos != RecyclerView.NO_POSITION) onSaveClick.onClick(getItem(pos));
+            });
             copyButton.setOnClickListener(v -> {
                 int pos = getBindingAdapterPosition();
                 if (pos != RecyclerView.NO_POSITION) onCopyClick.onClick(getItem(pos));

@@ -38,10 +38,20 @@ public class FavoriteFragment extends Fragment {
         // FavViewModel removes that card from the list right away.
         ImageResultAdapter adapter = new ImageResultAdapter(
                 viewModel::toggleFavorite,
-                viewModel::copyImage);
+                viewModel::copyImage,
+                viewModel::saveImage);
         recycler.setAdapter(adapter);
 
         viewModel.getImages().observe(getViewLifecycleOwner(), adapter::submitList);
+
+        // Save result is a one-shot Event too
+        viewModel.getSaveResult().observe(getViewLifecycleOwner(), event -> {
+            Boolean ok = event.getContentIfNotHandled();
+            if (ok == null) return;
+            Toast.makeText(requireContext(),
+                    ok ? "Saved to Pictures/PurrfectReactions" : "Couldn't save image",
+                    Toast.LENGTH_SHORT).show();
+        });
 
         // Copy result is a one-shot Event, so rotation won't re-toast
         viewModel.getCopyResult().observe(getViewLifecycleOwner(), event -> {

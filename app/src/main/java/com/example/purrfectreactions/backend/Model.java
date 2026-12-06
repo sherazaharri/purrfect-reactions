@@ -2,6 +2,7 @@ package com.example.purrfectreactions.backend;
 
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
 
@@ -16,6 +17,9 @@ import com.google.mediapipe.tasks.text.textembedder.TextEmbedderResult;
 
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.Build;
+import android.os.Environment;
+import android.provider.MediaStore;
 
 import androidx.core.content.FileProvider;
 
@@ -330,6 +334,47 @@ public class Model {
         }
 
         return null; // only if the database is empty
+    }
+
+    // Saves the image into the phone's gallery (Pictures/PurrfectReactions).
+    // Needs no permission on Android 10+. Older versions return false.
+    // Returns true on success.
+    public boolean saveImageToGallery(Context context, ImageResource img) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false;
+
+        Context app = context.getApplicationContext();
+        ContentResolver resolver = app.getContentResolver();
+        String assetName = img.getAssetPath(); // e.g. "01.png"
+
+        ContentValues values = new ContentValues();
+        values.put(MediaStore.Images.Media.DISPLAY_NAME, "purrfect_" + assetName);
+        values.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+        values.put(MediaStore.Images.Media.RELATIVE_PATH,
+                Environment.DIRECTORY_PICTURES + "/PurrfectReactions");
+        values.put(MediaStore.Images.Media.IS_PENDING, 1); // hidden until fully written
+
+        Uri uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+        if (uri == null) return false;
+
+        try (InputStream in = app.getAssets().open(assetName);
+             OutputStream out = resolver.openOutputStream(uri)) {
+
+            if (out == null) throw new IOException("Could not open " + uri);
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                out.write(buf, 0, n);
+            }
+
+            values.clear();
+            values.put(MediaStore.Images.Media.IS_PENDING, 0); // now visible in the gallery
+            resolver.update(uri, values, null, null);
+            return true;
+
+        } catch (IOException | RuntimeException e) {
+            resolver.delete(uri, null, null); // don't leave a half-written file behind
+            return false;
+        }
     }
 
     // Copies the image to the system clipboard so it can be pasted into a chat app.

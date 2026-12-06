@@ -63,7 +63,8 @@ public class TagSearchFragment extends Fragment {
         // NOTE: assumes an adapter taking (onFavoriteClick, onCopyClick); adjust to match yours.
         ImageResultAdapter adapter = new ImageResultAdapter(
                 viewModel::toggleFavorite,
-                viewModel::copyImage);
+                viewModel::copyImage,
+                viewModel::saveImage);
         recycler.setAdapter(adapter);
 
         // The view is new but the ViewModel may remember an old filter; start clean.
@@ -102,6 +103,15 @@ public class TagSearchFragment extends Fragment {
                         scrollToTopAfterSearch = false;
                     }
                 }));
+
+        // Save result is a one-shot Event too
+        viewModel.getSaveResult().observe(getViewLifecycleOwner(), event -> {
+            Boolean ok = event.getContentIfNotHandled();
+            if (ok == null) return;
+            Toast.makeText(requireContext(),
+                    ok ? "Saved to Pictures/PurrfectReactions" : "Couldn't save image",
+                    Toast.LENGTH_SHORT).show();
+        });
 
         // Copy result is a one-shot Event, so rotation / tab switches won't re-toast
         viewModel.getCopyResult().observe(getViewLifecycleOwner(), event -> {
