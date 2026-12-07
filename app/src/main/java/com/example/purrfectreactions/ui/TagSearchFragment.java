@@ -48,9 +48,6 @@ public class TagSearchFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        // Scoped to the parent (SearchFragment) so selected tags and results survive
-        // switching to the Text tab and back. SearchFragment swaps in a fresh
-        // TagSearchFragment each time, which would otherwise wipe a fragment-scoped ViewModel.
         viewModel = new ViewModelProvider(requireParentFragment()).get(TagViewModel.class);
 
         TextInputLayout inputLayout = view.findViewById(R.id.tagInputLayout);
@@ -60,15 +57,12 @@ public class TagSearchFragment extends Fragment {
         RecyclerView recycler = view.findViewById(R.id.resultsRecycler);
 
         // Results list. Favorite and copy go straight to the ViewModel.
-        // NOTE: assumes an adapter taking (onFavoriteClick, onCopyClick); adjust to match yours.
         ImageResultAdapter adapter = new ImageResultAdapter(
                 viewModel::toggleFavorite,
                 viewModel::copyImage,
                 viewModel::saveImage);
         recycler.setAdapter(adapter);
 
-        // The view is new but the ViewModel may remember an old filter; start clean.
-        // (On rotation the restored EditText text re-fires the watcher below, so it still syncs.)
         viewModel.setTagFilter("");
 
         // Live filtering while typing
@@ -90,7 +84,6 @@ public class TagSearchFragment extends Fragment {
             return false;
         });
 
-        // Observe state from the backend
         viewModel.getSuggestions().observe(getViewLifecycleOwner(),
                 tags -> showChips(suggestionChips, tags, false));
         viewModel.getSelectedTags().observe(getViewLifecycleOwner(),
@@ -129,8 +122,7 @@ public class TagSearchFragment extends Fragment {
         hideKeyboard();
     }
 
-    // Rebuilds a chip group. Suggestion chips add a tag when tapped; selected chips
-    // show an X that removes the tag.
+    // Rebuilds a chip group. Suggestion chips add a tag when tapped.
     private void showChips(ChipGroup group, List<String> tags, boolean removable) {
         group.removeAllViews();
         for (String tag : tags) {
@@ -142,7 +134,7 @@ public class TagSearchFragment extends Fragment {
             } else {
                 chip.setOnClickListener(v -> {
                     viewModel.addTag(tag);
-                    tagInput.setText(""); // clears the filter so suggestions reset
+                    tagInput.setText("");
                 });
             }
             group.addView(chip);

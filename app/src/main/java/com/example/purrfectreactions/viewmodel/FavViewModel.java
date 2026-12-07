@@ -21,7 +21,6 @@ public class FavViewModel extends BaseViewModel{
         executor.execute(() -> postImages(model.favoritedImagesSearch()));
     }
 
-    // Unfavoriting here removes the image from the list instead of just un-hearting it
     @Override
     protected List<ImageResource> applyFavorite(List<ImageResource> current, int id, boolean fav) {
         List<ImageResource> updated = new ArrayList<>();

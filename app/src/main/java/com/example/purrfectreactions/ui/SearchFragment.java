@@ -25,9 +25,6 @@ public class SearchFragment extends Fragment {
         if (savedInstanceState == null) {
             showChild(new TextSearchFragment());
         } else {
-            // After rotation the FragmentManager has already restored whichever child was showing.
-            // The tabs were just rebuilt with "Text" selected, so point them at the right one.
-            // (Done before the listener is attached so it doesn't trigger a swap.)
             Fragment current = getChildFragmentManager().findFragmentById(R.id.innerSLayout);
             if (current instanceof TagSearchFragment) {
                 TabLayout.Tab tagTab = tabs.getTabAt(1);

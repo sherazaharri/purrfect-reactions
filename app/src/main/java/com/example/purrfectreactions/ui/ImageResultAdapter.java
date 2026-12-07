@@ -33,7 +33,7 @@ public class ImageResultAdapter extends ListAdapter<ImageResource, ImageResultAd
         void onClick(ImageResource img);
     }
 
-    // ---- Image loading (assets -> Bitmap), off the main thread, with a small memory cache ----
+    // Image loading (assets -> Bitmap), off the main thread, with a small memory cache
     private static final int TARGET_WIDTH_PX = 800;
     private static final ExecutorService DECODER = Executors.newFixedThreadPool(2);
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
@@ -116,7 +116,6 @@ public class ImageResultAdapter extends ListAdapter<ImageResource, ImageResultAd
         void bind(ImageResource img) {
             loadInto(catImage, img.getAssetPath());
 
-            // Filled heart when favorited, outline heart when not
             if (img.isFavorite()) {
                 favoriteButton.setImageResource(R.drawable.heart);
                 favoriteButton.setContentDescription("Unfavorite image");
@@ -128,7 +127,7 @@ public class ImageResultAdapter extends ListAdapter<ImageResource, ImageResultAd
     }
 
     private static void loadInto(ImageView view, String assetName) {
-        view.setTag(assetName); // lets us ignore results for a recycled view
+        view.setTag(assetName);
 
         Bitmap cached = CACHE.get(assetName);
         if (cached != null) {
@@ -166,7 +165,7 @@ public class ImageResultAdapter extends ListAdapter<ImageResource, ImageResultAd
                 return BitmapFactory.decodeStream(in, null, opts);
             }
         } catch (IOException e) {
-            return null; // missing asset: the card just shows no picture
+            return null;
         }
     }
 }

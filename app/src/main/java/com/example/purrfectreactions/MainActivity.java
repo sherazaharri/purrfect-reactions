@@ -35,7 +35,6 @@ public class MainActivity extends AppCompatActivity {
 
         BottomNavigationView bottomNavigationView = findViewById(R.id.bottomNavigationView);
 
-        // Show the search tab by default (only on first launch, not after rotation)
         if (savedInstanceState == null) {
             setCurrentFragment(searchFragment);
         }

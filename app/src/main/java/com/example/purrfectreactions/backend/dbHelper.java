@@ -65,8 +65,8 @@ public class dbHelper extends SQLiteOpenHelper {
                 if (line.trim().isEmpty()) continue;
 
                 List<String> fields = parseCsvLine(line);
-                int imageID = Integer.parseInt(fields.get(0).trim()); // "01" -> 1
-                String tags = fields.get(2);                          // ["Cooked", "Unbothered"]
+                int imageID = Integer.parseInt(fields.get(0).trim());
+                String tags = fields.get(2);
                 String embeddingText = fields.get(3);
 
                 String embedded = model.embeddingToString(model.embed(embeddingText));
@@ -83,8 +83,6 @@ public class dbHelper extends SQLiteOpenHelper {
         }
     }
 
-    // Splits one CSV line into fields, respecting quoted fields that contain commas
-    // and "" (escaped quotes) inside them
     private static List<String> parseCsvLine(String line) {
         List<String> fields = new ArrayList<>();
         StringBuilder current = new StringBuilder();

@@ -250,7 +250,7 @@ public class Model {
     }
 
     // Filters by tag and returns ArrayList of ImageResources
-    // An image is included only if it has ALL of the given tags (case-insensitive).
+    // An image is included only if it has ALL of the given tags (case insensitive).
     // If tags is null or empty, every image is returned.
     public ArrayList<ImageResource> tagFilteredSearch(String[] tags) {
         if (db == null) {
@@ -336,9 +336,7 @@ public class Model {
         return null; // only if the database is empty
     }
 
-    // Saves the image into the phone's gallery (Pictures/PurrfectReactions).
-    // Needs no permission on Android 10+. Older versions return false.
-    // Returns true on success.
+    // Saves the image into the phones gallery (Pictures/PurrfectReactions).
     public boolean saveImageToGallery(Context context, ImageResource img) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false;
 

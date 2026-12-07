@@ -14,13 +14,10 @@ import java.util.List;
 import java.util.Random;
 
 public class LuckyViewModel extends BaseViewModel {
-
-    // The tag of the current image, or null if the roll found nothing / failed.
-    // The button text changes to this ("I'm feeling <tag>").
     private final MutableLiveData<String> tag = new MutableLiveData<>();
 
     private final Random random = new Random();
-    private List<String> allTags; // cached after the first roll (only touched on the executor thread)
+    private List<String> allTags;
 
     public LuckyViewModel(@NonNull Application app) { super(app); }
 
@@ -29,7 +26,6 @@ public class LuckyViewModel extends BaseViewModel {
     }
 
     // "Feelin' Lucky": picks a random tag, THEN a random image that has that tag.
-    // The image list holds one item so the same adapter works.
     public void roll() {
         executor.execute(() -> {
             try {
@@ -50,7 +46,7 @@ public class LuckyViewModel extends BaseViewModel {
                 tag.postValue(chosenTag);
                 postImages(new ArrayList<>(Collections.singletonList(chosenImage)));
             } catch (RuntimeException e) {
-                postNothing(); // never leave the button waiting forever
+                postNothing();
             }
         });
     }

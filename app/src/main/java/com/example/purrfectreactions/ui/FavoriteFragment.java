@@ -34,8 +34,7 @@ public class FavoriteFragment extends Fragment {
 
         RecyclerView recycler = view.findViewById(R.id.resultsRecycler);
 
-        // Same card as the search screens. Tapping the heart here unfavorites, and
-        // FavViewModel removes that card from the list right away.
+        // Same card as the search screens.
         ImageResultAdapter adapter = new ImageResultAdapter(
                 viewModel::toggleFavorite,
                 viewModel::copyImage,

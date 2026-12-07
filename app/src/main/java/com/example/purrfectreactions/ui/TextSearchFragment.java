@@ -24,9 +24,6 @@ public class TextSearchFragment extends Fragment {
 
     private TextViewModel viewModel;
     private TextInputEditText messageInput;
-
-    // Set when a search is fired; the next results scroll the list back to the top.
-    // (Favorite toggles also update the list, and must NOT scroll.)
     private boolean scrollToTopAfterSearch = false;
 
     @Nullable
@@ -40,8 +37,6 @@ public class TextSearchFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        // Scoped to the parent (SearchFragment) so the last query and its results survive
-        // switching to the Tag tab and back (SearchFragment creates a new child each switch).
         viewModel = new ViewModelProvider(requireParentFragment()).get(TextViewModel.class);
 
         TextInputLayout inputLayout = view.findViewById(R.id.messageInputLayout);
@@ -54,7 +49,6 @@ public class TextSearchFragment extends Fragment {
         if (!last.isEmpty()) messageInput.setText(last);
 
         // Results list. Favorite and copy go straight to the ViewModel.
-        // NOTE: assumes an adapter taking (onFavoriteClick, onCopyClick); adjust to match yours.
         ImageResultAdapter adapter = new ImageResultAdapter(
                 viewModel::toggleFavorite,
                 viewModel::copyImage,
@@ -71,7 +65,6 @@ public class TextSearchFragment extends Fragment {
             return false;
         });
 
-        // Observe state from the backend
         viewModel.getImages().observe(getViewLifecycleOwner(), list ->
                 adapter.submitList(list, () -> {
                     // runs after the adapter has applied the new list

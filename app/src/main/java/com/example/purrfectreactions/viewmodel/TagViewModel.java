@@ -12,8 +12,6 @@ import java.util.List;
 import java.util.Locale;
 
 public class TagViewModel extends BaseViewModel {
-
-    // Every tag in the database (loaded once, in the background)
     private final MutableLiveData<List<String>> allTags = new MutableLiveData<>(new ArrayList<>());
     // Tags the user has picked so far
     private final MutableLiveData<List<String>> selectedTags = new MutableLiveData<>(new ArrayList<>());
@@ -34,7 +32,7 @@ public class TagViewModel extends BaseViewModel {
         executor.execute(() -> allTags.postValue(model.getAllTags()));
     }
 
-    // ---- Read-only views for the fragment ----
+    // Read-only views for the fragment
 
     public LiveData<List<String>> getSuggestions() {
         return suggestions;
@@ -44,7 +42,7 @@ public class TagViewModel extends BaseViewModel {
         return selectedTags;
     }
 
-    // ---- Tag selection (call from the main thread) ----
+    // Tag selection (call from the main thread)
 
     // Live filter while typing, e.g. "chu" narrows the suggestions
     public void setTagFilter(String text) {
@@ -66,9 +64,7 @@ public class TagViewModel extends BaseViewModel {
         selectedTags.setValue(updated);
     }
 
-    // ---- Searching ----
-
-    // Search button: runs the image search with the currently selected tags
+    // Searching
     public void searchSelectedTags() {
         search(selectedTags.getValue());
     }
@@ -83,7 +79,7 @@ public class TagViewModel extends BaseViewModel {
         search(tags == null ? null : tags.toArray(new String[0]));
     }
 
-    // ---- Helpers ----
+    // Helpers
 
     private void updateSuggestions() {
         List<String> all = allTags.getValue();

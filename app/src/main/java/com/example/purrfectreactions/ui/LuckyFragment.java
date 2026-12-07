@@ -26,13 +26,11 @@ public class LuckyFragment extends Fragment {
 
     // True from the moment the button is pressed until its new text has been shown.
     // Tells the tag observer to animate (a fresh press) instead of just setting the text
-    // (e.g. coming back after rotation).
     private boolean rolling = false;
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
         return inflater.inflate(R.layout.fragment_lucky, container, false);
     }
 
@@ -45,7 +43,7 @@ public class LuckyFragment extends Fragment {
         luckyButton = view.findViewById(R.id.luckyButton);
         RecyclerView recycler = view.findViewById(R.id.resultsRecycler);
 
-        // Same card as the other screens: favorite and copy still work
+        // Same card as the other screens. favorite and copy still work
         ImageResultAdapter adapter = new ImageResultAdapter(
                 viewModel::toggleFavorite,
                 viewModel::copyImage,
@@ -61,7 +59,6 @@ public class LuckyFragment extends Fragment {
         // New tag arrives together with its image
         viewModel.getTag().observe(getViewLifecycleOwner(), tag -> {
             if (tag == null) {
-                // Nothing found (or the roll failed): just give the button back
                 rolling = false;
                 luckyButton.setEnabled(true);
                 return;
@@ -97,7 +94,6 @@ public class LuckyFragment extends Fragment {
         });
     }
 
-    // Old text slides up and fades out, then the new text springs in from below
     private void animateButtonText(String newText) {
         final MaterialButton button = luckyButton;
         final float slide = button.getHeight() / 3f;

@@ -17,20 +17,11 @@ import java.util.concurrent.Executors;
 
 public class BaseViewModel extends AndroidViewModel {
     protected static final Model model = new Model();
-    // Required to run DB separate background processes
     protected static final ExecutorService executor = Executors.newSingleThreadExecutor();
-
-    // Search screens (text and tag) show at most this many results
     protected static final int MAX_SEARCH_RESULTS = 10;
-
-    // The list the fragment displays
     private final MutableLiveData<List<ImageResource>> images =
             new MutableLiveData<>(new ArrayList<>());
-
-    // Success/failure of the last copy, delivered once
     private final MutableLiveData<Event<Boolean>> copyResult = new MutableLiveData<>();
-
-    // Success/failure of the last save to the gallery, delivered once
     private final MutableLiveData<Event<Boolean>> saveResult = new MutableLiveData<>();
 
     public BaseViewModel(@NonNull Application application) {
@@ -75,18 +66,15 @@ public class BaseViewModel extends AndroidViewModel {
     public void setFavorite(ImageResource img, boolean fav) {
         final int id = img.getImageID();
 
-        // 1. Update the UI immediately with a new list
         List<ImageResource> current = images.getValue();
         if (current != null) {
             images.setValue(applyFavorite(current, id, fav));
         }
 
-        // 2. Persist to SQLite off the main thread
         executor.execute(() -> model.setFavorite(id, fav));
     }
 
     // Returns a NEW list with a NEW ImageResource for the changed image.
-    // New objects are what lets ListAdapter/DiffUtil notice the change.
     protected List<ImageResource> applyFavorite(List<ImageResource> current, int id, boolean fav) {
         List<ImageResource> updated = new ArrayList<>(current.size());
         for (ImageResource old : current) {

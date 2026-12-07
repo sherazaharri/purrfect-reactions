@@ -14,7 +14,6 @@ public class Event<T> {
         this.content = content;
     }
 
-    // Returns the content the first time, null afterwards
     public T getContentIfNotHandled() {
         if (handled) return null;
         handled = true;

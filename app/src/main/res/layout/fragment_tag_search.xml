@@ -8,7 +8,6 @@
     android:padding="16dp"
     tools:context=".ui.TagSearchFragment">
 
-    <!-- Typing here live-filters the available tags; the end icon fires the search -->
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/tagInputLayout"
         android:layout_width="match_parent"
@@ -28,7 +27,6 @@
             android:maxLines="1" />
     </com.google.android.material.textfield.TextInputLayout>
 
-    <!-- Matching tags; tap one to add it -->
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -49,13 +47,11 @@
         android:text="Selected tags"
         android:textAppearance="?attr/textAppearanceLabelLarge" />
 
-    <!-- Tags the user has picked; each chip has an X to remove it -->
     <com.google.android.material.chip.ChipGroup
         android:id="@+id/selectedChipGroup"
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
 
-    <!-- Empty until the search icon is pressed -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/resultsRecycler"
         android:layout_width="match_parent"
